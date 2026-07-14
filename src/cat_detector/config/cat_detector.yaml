@@ -1,0 +1,24 @@
+cat_detector:
+  ros__parameters:
+    # camera: read /dev/videoN; topic: subscribe to image_topic.
+    input_mode: camera
+    camera_device: 0
+    camera_width: 640
+    camera_height: 480
+    camera_fps: 30.0
+    image_topic: /camera/image_raw
+    frame_id: camera_optical_frame
+
+    # Lower values reduce Raspberry Pi 5 CPU load.
+    processing_fps: 5.0
+    publish_annotated: true
+
+    # Empty model_path selects the built-in OpenCV cat-face cascade.
+    # Set an absolute path to an Ultralytics YOLO ONNX model for full-cat detection.
+    model_path: ''
+    cascade_path: ''
+    input_size: 640
+    cat_class_id: 15
+    confidence_threshold: 0.45
+    nms_threshold: 0.45
+
