@@ -19,11 +19,11 @@
 
 ### Собранный прототип
 
-![Собранный прототип робота](docs/images/ready_construction.jpg)
+![Собранный прототип робота](docs/ready_construction.jpg)
 
 ### 3D-визуализация конструкции
 
-![3D-визуализация робота](docs/images/3d_scheme.png)
+![3D-визуализация робота](docs/3d_scheme.png)
 
 ## Демонстрации
 
