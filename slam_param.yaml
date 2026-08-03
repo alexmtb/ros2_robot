@@ -3,13 +3,14 @@ slam_toolbox:
   ros__parameters:
 
     # Названия фреймов и топика лидара
-    scan_topic: /scan # Топик с лазерными сканами # /ldlidar_node
+    scan_topic: /scan # Топик с лазерными сканами # /sllidar_node
     odom_frame: odom               # Кадр одометрии (обычно "odom")
     map_frame: map                 # Глобальный фрейм карты
     base_frame: base_link          # Фрейм робота (лидара)
 
     # Режим работы SLAM Toolbox
     mode: mapping                  # Режим построения карты (localization — для использования готовой)
+    # transform_timeout: 0.5
 
     # Источники движения
     use_odometry: true             # Использовать одометрию (false, если она сильно врет)
