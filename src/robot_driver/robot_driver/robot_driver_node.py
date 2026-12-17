@@ -13,6 +13,7 @@ from geometry_msgs.msg import (
 import tf2_ros
 import serial
 import re
+import time
 from transforms3d.euler import euler2quat
 
 class RobotDriverNode(Node):
@@ -34,10 +35,14 @@ class RobotDriverNode(Node):
         self.tf_broadcaster = tf2_ros.TransformBroadcaster(self)
 
         # 4. Открываем Serial-порт
-        #    ВАЖНО: подставьте свой реальный путь к Serial!
+        #    ВАЖНО: реальный путь к Serial!
         serial_port_path = "/dev/serial/by-path/platform-xhci-hcd.1-usb-0:2:1.0-port0"
         self.ser = serial.Serial(serial_port_path, baudrate=115200, timeout=0.1)
         self.get_logger().info(f"Opened serial port: {serial_port_path}")
+
+        self._telemetry_ping_interval = 5.0  # seconds
+        self._next_telemetry_ping_at = time.monotonic()
+        self._last_telemetry_at = None
 
         # 5. Регулярка для парсинга строк вида: "POS X=120.00 Y=150.00 Th=0.45"
         self.pos_pattern = re.compile(r'POS X=([\-\d\.]+) Y=([\-\d\.]+) Th=([\-\d\.]+)')
@@ -69,11 +74,28 @@ class RobotDriverNode(Node):
         except serial.SerialException as e:
             self.get_logger().error(f"Failed to write to serial: {e}")
 
+    def _ping_if_telemetry_missing(self):
+        now = time.monotonic()
+        if now < self._next_telemetry_ping_at:
+            return
+        if self._last_telemetry_at is not None and (
+            now - self._last_telemetry_at < self._telemetry_ping_interval
+        ):
+            return
+ 
+        self._next_telemetry_ping_at = now + self._telemetry_ping_interval
+        try:
+            self.ser.write(b"PING\n")
+        except serial.SerialException as e:
+            self.get_logger().warning(f"Failed to send PING to ESP32: {e}")
+
     def read_serial_timer_callback(self):
         """
         Периодически читаем строки из Serial.
         Если строка похожа на POS X=... Y=... Th=..., парсим и публикуем одометрию + TF.
         """
+        self._ping_if_telemetry_missing()
+
         # Считываем всё, что накопилось в буфере (т.к. timeout=0.1)
         try:
             # Можем читать построчно, т.к. ESP32 шлёт строки.
@@ -127,6 +149,7 @@ class RobotDriverNode(Node):
                 t.transform.rotation.z = q[3]
 
                 self.tf_broadcaster.sendTransform(t)
+                self._last_telemetry_at = time.monotonic()
 
                 # Для наглядности выведем в лог
                 self.get_logger().info(f"ODOM: X={x:.3f} Y={y:.3f} Th={th:.3f}")

@@ -1,0 +1,34 @@
+slam_toolbox:
+  ros__parameters:
+    mode: localization
+    map_file_name: "/home/alex/ros2_ws/maps/home_map_6_12_retry"
+    map_start_pose: [0.0, 0.0, 0.0]
+    use_sim_time: false
+    resolution: 0.02
+    
+
+    # --- TF & сканы ---
+    scan_topic: /scan # Топик с лазерными сканами # /sllidar_node
+    odom_frame: odom
+    map_frame: map
+    base_frame: base_link
+    # tf_timeout: 0.3
+    transform_timeout: 0.3
+    transform_publish_period: 0.03   # 33 Гц
+    stack_size_to_use: 40000000
+    enable_interactive_mode: true
+
+    # --- Источники движения ---
+    use_odometry: false
+    use_imu: false           # true, если есть /imu
+    use_scan_matching: true
+
+    # --- Критерии key-frame ---
+    minimum_travel_distance: 0.05    # м
+    minimum_travel_heading:  0.05    # рад
+    minimum_time_interval:   0.05
+
+    # --- Лидар ---
+    max_laser_range: 6.0
+
+    solver_plugin: solver_plugins::CeresSolver
